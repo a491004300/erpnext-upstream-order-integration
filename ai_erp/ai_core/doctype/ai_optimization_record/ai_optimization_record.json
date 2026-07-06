@@ -1,0 +1,165 @@
+{
+ "actions": [],
+ "autoname": "hash:record_id",
+ "creation": "2026-07-02 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "record_id",
+  "analysis_period_start",
+  "analysis_period_end",
+  "status",
+  "summary_section",
+  "total_interactions",
+  "total_tool_calls",
+  "tool_success_rate",
+  "total_errors",
+  "critical_errors",
+  "details_section",
+  "error_breakdown",
+  "tool_performance",
+  "optimization_suggestions",
+  "applied_actions",
+  "generated_at",
+  "applied_at"
+ ],
+ "fields": [
+  {
+   "fieldname": "record_id",
+   "fieldtype": "Data",
+   "label": "Record ID",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "analysis_period_start",
+   "fieldtype": "Datetime",
+   "label": "Analysis Period Start",
+   "reqd": 1,
+   "description": "分析周期起始时间"
+  },
+  {
+   "fieldname": "analysis_period_end",
+   "fieldtype": "Datetime",
+   "label": "Analysis Period End",
+   "reqd": 1,
+   "description": "分析周期结束时间"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "pending\nanalyzing\ncompleted\napplied\nfailed",
+   "default": "pending",
+   "description": "分析记录状态"
+  },
+  {
+   "fieldname": "summary_section",
+   "fieldtype": "Section Break",
+   "label": "Summary"
+  },
+  {
+   "fieldname": "total_interactions",
+   "fieldtype": "Int",
+   "label": "Total Interactions",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_tool_calls",
+   "fieldtype": "Int",
+   "label": "Total Tool Calls",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tool_success_rate",
+   "fieldtype": "Float",
+   "label": "Tool Success Rate (%)",
+   "read_only": 1,
+   "description": "工具调用成功率（0-100）"
+  },
+  {
+   "fieldname": "total_errors",
+   "fieldtype": "Int",
+   "label": "Total Errors",
+   "read_only": 1
+  },
+  {
+   "fieldname": "critical_errors",
+   "fieldtype": "Int",
+   "label": "Critical Errors",
+   "read_only": 1
+  },
+  {
+   "fieldname": "details_section",
+   "fieldtype": "Section Break",
+   "label": "Details"
+  },
+  {
+   "fieldname": "error_breakdown",
+   "fieldtype": "JSON",
+   "label": "Error Breakdown",
+   "read_only": 1,
+   "description": "按错误类别聚合的统计：{category: count}"
+  },
+  {
+   "fieldname": "tool_performance",
+   "fieldtype": "JSON",
+   "label": "Tool Performance",
+   "read_only": 1,
+   "description": "按工具名聚合的性能统计：{tool_name: {calls, success, avg_duration}}"
+  },
+  {
+   "fieldname": "optimization_suggestions",
+   "fieldtype": "Long Text",
+   "label": "Optimization Suggestions",
+   "read_only": 1,
+   "description": "自动生成的优化建议（Markdown格式）"
+  },
+  {
+   "fieldname": "applied_actions",
+   "fieldtype": "JSON",
+   "label": "Applied Actions",
+   "description": "已执行的优化动作列表"
+  },
+  {
+   "fieldname": "generated_at",
+   "fieldtype": "Datetime",
+   "label": "Generated At",
+   "default": "Now",
+   "read_only": 1
+  },
+  {
+   "fieldname": "applied_at",
+   "fieldtype": "Datetime",
+   "label": "Applied At",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-07-02 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Core",
+ "name": "AI Optimization Record",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "record_id",
+ "track_changes": 0
+}

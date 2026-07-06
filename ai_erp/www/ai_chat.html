@@ -1,0 +1,739 @@
+{% extends "templates/web.html" %}
+
+{% block page_content %}
+<!-- 注入CSRF Token供JS使用 -->
+<script>
+    // 从Frappe模板获取CSRF Token，解决已登录用户POST请求被拦截(400)的问题
+    var CSRF_TOKEN = "{{ csrf_token }}";
+    // 备用：从cookie中获取
+    if (!CSRF_TOKEN || CSRF_TOKEN === 'None') {
+        var m = document.cookie.match(/csrf_token=([^;]+)/);
+        if (m) CSRF_TOKEN = m[1];
+    }
+</script>
+
+<div class="ai-chat-container">
+    <div class="chat-header">
+        <div class="header-title">
+            <span class="header-icon">🤖</span>
+            <span class="header-text">AI ERP 助手</span>
+        </div>
+        <button class="btn-new-chat" onclick="newConversation()" title="新对话">✚ 新对话</button>
+    </div>
+
+    <div class="chat-messages" id="chat-messages">
+        <div class="welcome-message">
+            <h3>👋 欢迎使用 AI ERP 助手</h3>
+            <p>我可以帮您处理以下事务：</p>
+            <ul>
+                <li>📦 查询商品信息、库存</li>
+                <li>👥 管理客户、供应商</li>
+                <li>📝 创建销售订单、采购订单</li>
+                <li>💰 财务凭证、账户查询</li>
+                <li>🔄 库存出入库、调拨</li>
+            </ul>
+            <p>试试说：<strong>"帮我查一下矿泉水的库存"</strong></p>
+        </div>
+    </div>
+
+    <div class="chat-input-area">
+        <textarea id="message-input" placeholder="输入消息，按回车发送，Shift+回车换行..." rows="1"></textarea>
+        <button id="send-btn" onclick="sendMessage()" title="发送">➤</button>
+    </div>
+</div>
+
+<style>
+.ai-chat-container {
+    display: flex; flex-direction: column;
+    height: calc(100vh - 60px); max-width: 900px; margin: 0 auto;
+    background: #fff; border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.08); overflow: hidden;
+}
+.chat-header {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff; flex-shrink: 0;
+}
+.header-title { display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 600; }
+.header-icon { font-size: 20px; }
+.btn-new-chat {
+    background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.3);
+    color: #fff; padding: 6px 14px; border-radius: 8px; cursor: pointer;
+    font-size: 13px; transition: background 0.2s;
+}
+.btn-new-chat:hover { background: rgba(255,255,255,0.35); }
+.chat-messages { flex: 1; overflow-y: auto; padding: 20px; scroll-behavior: smooth; }
+.welcome-message { text-align: center; padding: 40px 20px; color: #666; }
+.welcome-message h3 { color: #333; margin-bottom: 16px; }
+.welcome-message ul { list-style: none; padding: 0; display: inline-block; text-align: left; }
+.welcome-message li { padding: 4px 0; }
+.message { margin-bottom: 16px; display: flex; gap: 10px; }
+.message.user { flex-direction: row-reverse; }
+.message-avatar {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+}
+.message.user .message-avatar { background: #667eea; }
+.message.assistant .message-avatar { background: #764ba2; }
+.message-content {
+    max-width: 75%; padding: 12px 16px; border-radius: 12px;
+    line-height: 1.6; word-break: break-word;
+}
+.message.user .message-content { background: #667eea; color: #fff; }
+.message.assistant .message-content { background: #f0f0f5; color: #333; }
+/* Markdown样式 */
+.message.assistant .message-content h1,
+.message.assistant .message-content h2,
+.message.assistant .message-content h3 { margin: 8px 0 4px; }
+.message.assistant .message-content p { margin: 4px 0; }
+.message.assistant .message-content ul,
+.message.assistant .message-content ol { margin: 4px 0; padding-left: 20px; }
+.message.assistant .message-content code {
+    background: rgba(0,0,0,0.08); padding: 2px 6px; border-radius: 4px; font-size: 0.9em;
+}
+.message.assistant .message-content pre {
+    background: #1e1e2e; color: #cdd6f4; padding: 12px;
+    border-radius: 8px; overflow-x: auto; margin: 8px 0;
+}
+.message.assistant .message-content pre code { background: transparent; padding: 0; }
+.message.assistant .message-content table {
+    border-collapse: collapse; margin: 8px 0; width: 100%;
+}
+.message.assistant .message-content th,
+.message.assistant .message-content td { border: 1px solid #ddd; padding: 6px 10px; text-align: left; }
+/* 工具指示器 */
+.tool-indicator {
+    display: flex; align-items: center; gap: 8px; padding: 8px 12px; margin: 6px 0;
+    background: rgba(102,126,234,0.1); border-left: 3px solid #667eea;
+    border-radius: 6px; font-size: 13px; color: #555;
+}
+.tool-indicator .tool-icon { font-size: 16px; }
+.tool-indicator.success { border-left-color: #28a745; background: rgba(40,167,69,0.08); }
+.tool-indicator.error { border-left-color: #dc3545; background: rgba(220,53,69,0.08); }
+.tool-indicator .tool-duration { color: #999; font-size: 12px; margin-left: auto; }
+.tool-result-summary { font-size: 12px; color: #666; margin-top: 4px; padding-left: 24px; }
+/* 流式光标 */
+.stream-cursor {
+    display: inline-block; width: 8px; height: 16px; background: #667eea;
+    margin-left: 2px; animation: blink 0.8s infinite;
+    vertical-align: text-bottom; border-radius: 1px;
+}
+@keyframes blink { 0%,50% { opacity: 1; } 51%,100% { opacity: 0; } }
+/* 输入区域 */
+.chat-input-area {
+    display: flex; gap: 10px; padding: 14px 20px;
+    border-top: 1px solid #eee; flex-shrink: 0;
+}
+#message-input {
+    flex: 1; border: 1px solid #ddd; border-radius: 10px; padding: 10px 14px;
+    font-size: 14px; resize: none; max-height: 120px; outline: none;
+    transition: border-color 0.2s; font-family: inherit;
+}
+#message-input:focus { border-color: #667eea; }
+#send-btn {
+    background: #667eea; color: #fff; border: none; border-radius: 10px;
+    width: 42px; cursor: pointer; font-size: 18px; transition: background 0.2s; flex-shrink: 0;
+}
+#send-btn:hover { background: #5568d3; }
+#send-btn:disabled { background: #ccc; cursor: not-allowed; }
+.chat-messages::-webkit-scrollbar { width: 6px; }
+.chat-messages::-webkit-scrollbar-track { background: transparent; }
+.chat-messages::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+</style>
+
+<script>
+// ========== 全局状态 ==========
+var currentConversationId = null;
+var isSending = false;
+
+// ========== 纯JS Markdown渲染器（无外部依赖） ==========
+/**
+ * 将Markdown文本渲染为安全的HTML
+ * 先转义HTML防止XSS，再逐层处理Markdown语法
+ * 代码块用占位符保护，避免内部内容被其他规则误处理
+ */
+function renderMarkdown(text) {
+    if (!text) return '';
+    var codeBlocks = [];
+
+    // 第1.5步：过滤LLM偶尔生成的单独成行的undefined/null/None（无效内容）
+    // 这些是LLM试图引用不存在的字段时产生的，不影响包含这些词的合法句子
+    text = text.replace(/^\s*(undefined|null|None)\s*$/gm, '');
+
+    // 第2步：提取代码块，用占位符替换（保护代码内容不被后续规则处理）
+    text = text.replace(/```(\w*)\n?([\s\S]*?)```/g, function(match, lang, code) {
+        var idx = codeBlocks.length;
+        codeBlocks.push('<pre><code>' + escapeHtml(code.trim()) + '</code></pre>');
+        return '@@CODEBLOCK' + idx + '@@';
+    });
+
+    // 第3步：转义HTML特殊字符（XSS防护）
+    var html = escapeHtml(text);
+
+    // 第3步：处理行内代码（同样用占位符保护）
+    var inlineCodes = [];
+    html = html.replace(/`([^`]+)`/g, function(match, code) {
+        var idx = inlineCodes.length;
+        inlineCodes.push('<code>' + code + '</code>');
+        return '@@INLINE' + idx + '@@';
+    });
+
+    // 第4步：标题（# ## ###）
+    html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+    html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+    html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+
+    // 第5步：粗体和斜体
+    html = html.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    html = html.replace(/(?<!\*)\*([^*]+)\*(?!\*)/g, '<em>$1</em>');
+
+    // 第6步：链接（只允许http/https协议，防止javascript:等XSS）
+    html = html.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
+        '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+    // 第7步：表格（简单的管道符表格）
+    html = renderTable(html);
+
+    // 第8步：无序列表（注意：正则不能带g标志，否则match()不返回捕获组，导致match[1]为undefined）
+    html = renderList(html, /^- (.+)$/m, 'ul');
+
+    // 第9步：有序列表（同上，不带g标志）
+    html = renderList(html, /^\d+\. (.+)$/m, 'ol');
+
+    // 第10步：段落和换行
+    html = html.replace(/\n\n+/g, '\n\n');
+    var paragraphs = html.split('\n\n');
+    html = paragraphs.map(function(p) {
+        p = p.trim();
+        if (!p) return '';
+        // 如果已经是块级元素，不再包裹<p>
+        if (/^<(h[1-6]|ul|ol|pre|table|div|p)/.test(p)) return p;
+        // 单独的<br>不包裹
+        if (p === '<br>') return '';
+        return '<p>' + p.replace(/\n/g, '<br>') + '</p>';
+    }).join('\n');
+
+    // 第11步：还原行内代码
+    html = html.replace(/@@INLINE(\d+)@@/g, function(match, idx) {
+        return inlineCodes[parseInt(idx)];
+    });
+
+    // 第12步：还原代码块
+    html = html.replace(/@@CODEBLOCK(\d+)@@/g, function(match, idx) {
+        return codeBlocks[parseInt(idx)];
+    });
+
+    return html;
+}
+
+/**
+ * 渲染Markdown表格
+ * 格式：| header | header |\n|---|---|\n| cell | cell |
+ */
+function renderTable(html) {
+    var lines = html.split('\n');
+    var result = [];
+    var i = 0;
+    while (i < lines.length) {
+        // 检测表格起始行（包含|的行）
+        if (lines[i].indexOf('|') !== -1 && i + 1 < lines.length) {
+            var sep = lines[i + 1];
+            // 检测分隔行（|---|---|）
+            if (/^\|?[\s-:|]+\|?$/.test(sep) && sep.indexOf('-') !== -1) {
+                // 解析表格
+                var headerCells = parseTableRow(lines[i]);
+                var rows = [];
+                i += 2;
+                while (i < lines.length && lines[i].indexOf('|') !== -1) {
+                    rows.push(parseTableRow(lines[i]));
+                    i++;
+                }
+                // 生成HTML表格
+                var table = '<table><thead><tr>';
+                headerCells.forEach(function(c) { table += '<th>' + c + '</th>'; });
+                table += '</tr></thead><tbody>';
+                rows.forEach(function(row) {
+                    table += '<tr>';
+                    row.forEach(function(c) { table += '<td>' + c + '</td>'; });
+                    table += '</tr>';
+                });
+                table += '</tbody></table>';
+                result.push(table);
+                continue;
+            }
+        }
+        result.push(lines[i]);
+        i++;
+    }
+    return result.join('\n');
+}
+
+/**
+ * 解析表格行，返回单元格数组
+ */
+function parseTableRow(line) {
+    return line.split('|')
+        .filter(function(c, i, arr) {
+            // 去掉首尾空单元格（管道符在行首/行尾时产生的空项）
+            return !(i === 0 && c.trim() === '') && !(i === arr.length - 1 && c.trim() === '');
+        })
+        .map(function(c) { return c.trim(); });
+}
+
+/**
+ * 渲染列表（无序/有序）
+ * 匹配连续的列表项，包裹在<ul>/<ol>中
+ */
+function renderList(html, pattern, tag) {
+    var lines = html.split('\n');
+    var result = [];
+    var inList = false;
+    for (var i = 0; i < lines.length; i++) {
+        var match = lines[i].match(pattern);
+        if (match) {
+            if (!inList) { result.push('<' + tag + '>'); inList = true; }
+            result.push('<li>' + match[1] + '</li>');
+        } else {
+            if (inList) { result.push('</' + tag + '>'); inList = false; }
+            result.push(lines[i]);
+        }
+    }
+    if (inList) result.push('</' + tag + '>');
+    return result.join('\n');
+}
+
+/**
+ * HTML转义（防XSS）
+ */
+function escapeHtml(text) {
+    var div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// ========== CSRF Token处理 ==========
+/**
+ * 动态获取CSRF Token（GET请求不需要CSRF验证）
+ * 解决Frappe页面缓存导致{{ csrf_token }}模板变量未渲染的问题
+ * 每次需要POST前调用，确保token有效
+ */
+async function ensureCsrfToken() {
+    // 如果已有有效token，直接返回
+    if (CSRF_TOKEN && CSRF_TOKEN !== 'None' && CSRF_TOKEN !== '{{ csrf_token }}') {
+        return CSRF_TOKEN;
+    }
+    // 尝试从cookie获取
+    var m = document.cookie.match(/csrf_token=([^;]+)/);
+    if (m && m[1]) {
+        CSRF_TOKEN = m[1];
+        return CSRF_TOKEN;
+    }
+    // 通过GET请求动态获取（GET不需要CSRF验证）
+    try {
+        var resp = await fetch('/api/method/ai_erp.api.stream_chat.get_csrf_token', {
+            method: 'GET',
+            credentials: 'same-origin'
+        });
+        if (resp.ok) {
+            var data = await resp.json();
+            var token = (data.message && data.message.csrf_token) || data.csrf_token;
+            if (token && token !== 'None') {
+                CSRF_TOKEN = token;
+                return CSRF_TOKEN;
+            }
+        }
+    } catch (e) {
+        console.warn('获取CSRF Token失败:', e);
+    }
+    return null;
+}
+
+/**
+ * 构建带CSRF Token的请求头
+ */
+function getCsrfHeaders() {
+    var headers = {};
+    if (CSRF_TOKEN && CSRF_TOKEN !== 'None' && CSRF_TOKEN !== '{{ csrf_token }}') {
+        headers['X-Frappe-CSRF-Token'] = CSRF_TOKEN;
+    }
+    return headers;
+}
+
+// ========== 页面初始化 ==========
+window.addEventListener('load', async function() {
+    var input = document.getElementById('message-input');
+    // 回车发送，Shift+回车换行
+    input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            sendMessage();
+        }
+    });
+    // 自动调整输入框高度
+    input.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
+    // 先获取CSRF Token，再创建新对话
+    await ensureCsrfToken();
+    newConversation();
+});
+
+/**
+ * 创建新对话
+ */
+async function newConversation() {
+    // 确保有有效CSRF Token
+    await ensureCsrfToken();
+    fetch('/api/method/ai_erp.api.stream_chat.new_conversation', {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, getCsrfHeaders())
+    })
+    .then(function(resp) { return resp.json(); })
+    .then(function(data) {
+        currentConversationId = (data.message && data.message.conversation_id) || data.conversation_id;
+    })
+    .catch(function(e) { console.error('创建对话失败:', e); });
+}
+
+/**
+ * 发送消息 - 入口函数
+ */
+async function sendMessage() {
+    var input = document.getElementById('message-input');
+    var message = input.value.trim();
+    if (!message || isSending) return;
+
+    // 清空输入框
+    input.value = '';
+    input.style.height = 'auto';
+
+    // 锁定发送状态
+    isSending = true;
+    document.getElementById('send-btn').disabled = true;
+
+    // 发送前确保有有效CSRF Token（防止token过期或页面缓存导致token无效）
+    await ensureCsrfToken();
+
+    // 添加用户消息到界面
+    addMessage('user', message);
+
+    // 创建AI消息容器（带流式光标）
+    var aiContentDiv = createAIMessageContainer();
+
+    try {
+        // 发起流式请求，以done事件或连接关闭为结束标志
+        await streamRequest(message, aiContentDiv);
+    } catch (e) {
+        console.error('流式请求异常:', e);
+        // 防御：e可能不是标准Error对象，e.message可能为undefined
+        var errMsg = (e && e.message) ? e.message : String(e);
+        aiContentDiv.innerHTML = renderMarkdown('❌ 请求失败: ' + errMsg);
+    } finally {
+        // 移除流式光标
+        var cursor = aiContentDiv.querySelector('.stream-cursor');
+        if (cursor) cursor.remove();
+        isSending = false;
+        document.getElementById('send-btn').disabled = false;
+        // Debug模式：将前端最终渲染结果回传给后端记录，便于对比AI原始回复定位问题
+        logRenderResult(aiContentDiv);
+    }
+}
+
+/**
+ * 流式请求 - 读取SSE流，以done事件或连接断开为唯一结束条件
+ * 不设超时，大模型处理复杂任务可能需要很长时间
+ */
+async function streamRequest(message, contentDiv) {
+    // 构建表单数据
+    var formData = new FormData();
+    formData.append('message', message);
+    if (currentConversationId) {
+        formData.append('conversation_id', currentConversationId);
+    }
+
+    // 发起请求（带CSRF Token）
+    var resp = await fetch('/api/method/ai_erp.api.stream_chat.stream_chat', {
+        method: 'POST',
+        headers: getCsrfHeaders(),
+        body: formData
+    });
+
+    if (!resp.ok) {
+        // 读取响应体获取详细错误信息
+        var errText = '';
+        try { errText = await resp.text(); } catch (e) {}
+        throw new Error('HTTP ' + resp.status + (errText ? ': ' + errText.substring(0, 200) : ''));
+    }
+
+    var reader = resp.body.getReader();
+    var decoder = new TextDecoder();
+    var buffer = '';
+    var fullText = '';
+    var isDone = false;
+
+    // 持续读取流，直到连接关闭(done=true)或收到done事件
+    while (!isDone) {
+        var chunk = await reader.read();
+        if (chunk.done) {
+            // 连接已关闭，退出循环
+            break;
+        }
+
+        buffer += decoder.decode(chunk.value, { stream: true });
+
+        // 按换行分割，处理完整的行
+        var lines = buffer.split('\n');
+        buffer = lines.pop(); // 保留最后不完整的行
+
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i];
+            if (line.indexOf('data: ') !== 0) continue;
+            var dataStr = line.slice(6).trim();
+            if (!dataStr) continue;
+
+            try {
+                var data = JSON.parse(dataStr);
+                // 处理事件，如果返回done则标记结束
+                var result = handleStreamEvent(data, contentDiv, fullText);
+                fullText = result.text;
+                if (result.done) isDone = true;
+            } catch (e) {
+                // 非JSON行，跳过
+            }
+        }
+    }
+
+    // 处理buffer中剩余的最后一行数据
+    if (buffer && buffer.indexOf('data: ') === 0) {
+        try {
+            var data = JSON.parse(buffer.slice(6).trim());
+            fullText = handleStreamEvent(data, contentDiv, fullText).text;
+        } catch (e) {}
+    }
+}
+
+/**
+ * 处理SSE流式事件
+ * 返回 {text: 更新后的fullText, done: 是否结束}
+ */
+function handleStreamEvent(data, contentDiv, fullText) {
+    var done = false;
+
+    switch (data.type) {
+        case 'content':
+            // 文字内容增量 - 累加并渲染到text-content子div（不覆盖工具指示器）
+            // 防御：data.content可能为undefined/null，用||''保护避免拼接"undefined"
+            fullText += (data.content || '');
+            var textContent = contentDiv.querySelector('.text-content');
+            if (!textContent) {
+                // 兼容：如果没有text-content子div，创建一个
+                textContent = document.createElement('div');
+                textContent.className = 'text-content';
+                contentDiv.appendChild(textContent);
+            }
+            var cursor = contentDiv.querySelector('.stream-cursor');
+            textContent.innerHTML = renderMarkdown(fullText);
+            if (cursor) textContent.appendChild(cursor);
+            scrollToBottom();
+            break;
+
+        case 'tool_call_start':
+            // 工具调用开始 - 添加指示器
+            addToolIndicator(contentDiv, data.name || '未知工具');
+            scrollToBottom();
+            break;
+
+        case 'tool_executing':
+            // 工具执行中 - 更新指示器（duration传null，避免data.args对象被当作duration显示）
+            updateToolIndicator(contentDiv, data.name || '未知工具', 'executing', null, null);
+            break;
+
+        case 'tool_result':
+            // 工具执行完成 - 更新指示器状态
+            var status = data.success ? 'success' : 'error';
+            // 防御：data.result或data.error可能为null/undefined，用||保护
+            var summary = data.success ? formatToolResult(data.result) : (data.error || '未知错误');
+            updateToolIndicator(contentDiv, data.name || '未知工具', status, summary, data.duration);
+            break;
+
+        case 'done':
+            // 大模型返回done事件 - 正常结束
+            if (data.conversation_id) {
+                currentConversationId = data.conversation_id;
+            }
+            done = true;
+            break;
+
+        case 'error':
+            // 错误事件 - 追加错误信息并结束
+            fullText += '\n\n❌ ' + (data.message || '未知错误');
+            var errTextContent = contentDiv.querySelector('.text-content');
+            if (!errTextContent) {
+                errTextContent = document.createElement('div');
+                errTextContent.className = 'text-content';
+                contentDiv.appendChild(errTextContent);
+            }
+            var cursor2 = contentDiv.querySelector('.stream-cursor');
+            errTextContent.innerHTML = renderMarkdown(fullText);
+            if (cursor2) errTextContent.appendChild(cursor2);
+            done = true;
+            break;
+
+        default:
+            // 未知事件类型，记录但不显示，避免undefined出现在界面
+            console.warn('未知SSE事件类型:', data.type);
+            break;
+    }
+
+    return { text: fullText, done: done };
+}
+
+// ========== UI辅助函数 ==========
+
+/**
+ * 添加消息到聊天界面
+ */
+function addMessage(role, content) {
+    var container = document.getElementById('chat-messages');
+    var welcome = container.querySelector('.welcome-message');
+    if (welcome) welcome.remove();
+
+    var msgDiv = document.createElement('div');
+    msgDiv.className = 'message ' + role;
+    msgDiv.innerHTML =
+        '<div class="message-avatar">' + (role === 'user' ? '👤' : '🤖') + '</div>' +
+        '<div class="message-content">' +
+            (role === 'user' ? escapeHtml(content) : renderMarkdown(content)) +
+        '</div>';
+    container.appendChild(msgDiv);
+    scrollToBottom();
+}
+
+/**
+ * 创建AI消息容器（带流式光标）
+ * 结构：message-content > [tool-indicator...] + text-content > stream-cursor
+ * 工具指示器和文字内容分离，避免文字渲染覆盖工具指示器
+ */
+function createAIMessageContainer() {
+    var container = document.getElementById('chat-messages');
+    var msgDiv = document.createElement('div');
+    msgDiv.className = 'message assistant';
+    msgDiv.innerHTML =
+        '<div class="message-avatar">🤖</div>' +
+        '<div class="message-content">' +
+            '<div class="text-content"><span class="stream-cursor"></span></div>' +
+        '</div>';
+    container.appendChild(msgDiv);
+    scrollToBottom();
+    return msgDiv.querySelector('.message-content');
+}
+
+/**
+ * 添加工具调用指示器
+ * 工具指示器插入到text-content之前，显示在文字内容上方
+ */
+function addToolIndicator(contentDiv, toolName) {
+    var indicator = document.createElement('div');
+    indicator.className = 'tool-indicator executing';
+    indicator.setAttribute('data-tool', toolName);
+    indicator.innerHTML =
+        '<span class="tool-icon">⚙️</span>' +
+        '<span>正在调用: ' + escapeHtml(toolName) + '...</span>';
+    // 在text-content之前插入，避免被文字渲染覆盖
+    var textContent = contentDiv.querySelector('.text-content');
+    if (textContent) {
+        contentDiv.insertBefore(indicator, textContent);
+    } else {
+        contentDiv.appendChild(indicator);
+    }
+}
+
+/**
+ * 更新工具调用指示器状态
+ */
+function updateToolIndicator(contentDiv, toolName, status, summary, duration) {
+    var indicators = contentDiv.querySelectorAll('.tool-indicator');
+    var target = null;
+    for (var i = 0; i < indicators.length; i++) {
+        if (indicators[i].getAttribute('data-tool') === toolName) target = indicators[i];
+    }
+    if (!target) return;
+
+    target.className = 'tool-indicator ' + status;
+    var icon = status === 'success' ? '✅' : (status === 'error' ? '❌' : '⚙️');
+    var statusText = status === 'success' ? '完成' : (status === 'error' ? '失败' : '执行中');
+
+    var html = '<span class="tool-icon">' + icon + '</span>' +
+               '<span>' + escapeHtml(toolName) + ' - ' + statusText + '</span>';
+    if (duration) html += '<span class="tool-duration">' + duration + 's</span>';
+    target.innerHTML = html;
+
+    // 添加结果摘要
+    if (summary) {
+        var div = document.createElement('div');
+        div.className = 'tool-result-summary';
+        div.textContent = typeof summary === 'string' ? summary : JSON.stringify(summary).slice(0, 200);
+        target.appendChild(div);
+    }
+}
+
+/**
+ * 格式化工具结果为简短摘要
+ */
+function formatToolResult(result) {
+    if (!result || typeof result !== 'object') return '';
+    if (result.count !== undefined) return '找到 ' + result.count + ' 条记录';
+    if (result.docname) return '创建: ' + result.docname;
+    if (result.total_qty !== undefined) return '总库存: ' + result.total_qty;
+    if (result.message) return result.message;
+    return '';
+}
+
+/**
+ * 滚动到底部
+ */
+function scrollToBottom() {
+    var container = document.getElementById('chat-messages');
+    container.scrollTop = container.scrollHeight;
+}
+
+/**
+ * Debug模式：将前端最终渲染结果回传给后端记录
+ * 只在debug模式开启时执行，避免生产环境性能影响
+ * 记录的是用户实际看到的HTML内容，用于对比AI原始回复定位渲染问题
+ */
+async function logRenderResult(contentDiv) {
+    try {
+        // 先查询debug模式是否开启（GET请求，不消耗CSRF）
+        var statusResp = await fetch('/api/method/ai_erp.api.stream_chat.get_debug_status', {
+            method: 'GET',
+            credentials: 'same-origin'
+        });
+        if (!statusResp.ok) return;
+        var statusData = await statusResp.json();
+        var enabled = statusData.message && statusData.message.enabled;
+        if (!enabled) return;
+
+        // 获取渲染后的纯文本内容（textContent，剥离HTML标签，减小传输量）
+        var textContent = contentDiv.querySelector('.text-content');
+        var renderText = textContent ? textContent.textContent : contentDiv.textContent;
+
+        // 回传渲染结果（POST请求）
+        var formData = new FormData();
+        formData.append('conversation_id', currentConversationId || '');
+        formData.append('render_html', renderText.substring(0, 10000));  // 限制长度
+        await fetch('/api/method/ai_erp.api.stream_chat.log_render_result', {
+            method: 'POST',
+            headers: getCsrfHeaders(),
+            body: formData
+        });
+    } catch (e) {
+        // 回传失败不影响主流程
+        console.warn('回传渲染结果失败:', e);
+    }
+}
+</script>
+{% endblock %}

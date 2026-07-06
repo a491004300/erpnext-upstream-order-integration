@@ -1,0 +1,647 @@
+<!-- AI Chat Page - 流式对话 -->
+<div class="ai-chat-wrapper">
+    <div class="ai-chat-container">
+        <div class="chat-header">
+            <div class="header-title">
+                <span class="header-icon">🤖</span>
+                <span class="header-text">AI ERP 助手</span>
+            </div>
+        </div>
+        
+        <div class="chat-messages" id="chat-messages">
+            <div class="welcome-message">
+                <h3>👋 欢迎使用 AI ERP 助手</h3>
+                <p>我可以帮您处理以下事务：</p>
+                <ul>
+                    <li>📦 查询商品信息、库存</li>
+                    <li>👥 管理客户、供应商</li>
+                    <li>📝 创建销售订单、采购订单</li>
+                    <li>💰 财务凭证、账户查询</li>
+                    <li>🔄 库存出入库、调拨</li>
+                </ul>
+                <p>试试说：<strong>"帮我查一下矿泉水的库存"</strong></p>
+            </div>
+        </div>
+        
+        <div class="chat-input-area">
+            <input type="text" id="message-input" placeholder="输入消息，按回车发送..." autocomplete="off">
+            <button id="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+</div>
+
+<style>
+/* ========== 整体布局 ========== */
+.ai-chat-wrapper {
+    padding: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+}
+.ai-chat-container {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 140px);
+    background: #f8fafc;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    overflow: hidden;
+}
+
+/* ========== 头部 ========== */
+.chat-header {
+    padding: 14px 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+}
+.header-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+.header-icon { font-size: 20px; }
+
+/* ========== 消息区域 ========== */
+.chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+}
+.message {
+    display: flex;
+    margin-bottom: 14px;
+    align-items: flex-start;
+}
+.message.user {
+    flex-direction: row-reverse;
+}
+.message-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+}
+.message.user .message-avatar {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+.message.assistant .message-avatar {
+    background: #e2e8f0;
+    color: #64748b;
+}
+.message-content {
+    max-width: 75%;
+    padding: 10px 14px;
+    border-radius: 14px;
+    margin: 0 8px;
+    line-height: 1.6;
+    word-wrap: break-word;
+}
+.message.user .message-content {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+.message.assistant .message-content {
+    background: white;
+    color: #334155;
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+/* ========== 流式光标 ========== */
+.streaming .cursor {
+    display: inline-block;
+    animation: blink 1s infinite;
+    color: #667eea;
+    font-weight: bold;
+}
+@keyframes blink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0; }
+}
+
+/* ========== 工具调用指示器 ========== */
+.tool-call-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    margin: 8px 0;
+    background: #f0f9ff;
+    border: 1px solid #bae6fd;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #0369a1;
+}
+.tool-call-indicator .tool-icon { font-size: 14px; }
+.tool-call-indicator .tool-name { font-weight: 600; }
+.tool-call-indicator .tool-status { margin-left: auto; font-size: 12px; }
+.tool-call-indicator .tool-status.success { color: #16a34a; }
+.tool-call-indicator .tool-status.error { color: #dc2626; }
+.tool-call-indicator .tool-status.running { color: #0369a1; }
+
+/* ========== 欢迎消息 ========== */
+.welcome-message {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+.welcome-message h3 { margin: 0 0 10px 0; font-size: 17px; }
+.welcome-message p { margin: 8px 0; opacity: 0.95; font-size: 14px; }
+.welcome-message ul { margin: 10px 0; padding-left: 22px; font-size: 14px; }
+.welcome-message li { margin: 4px 0; }
+
+/* ========== 错误消息 ========== */
+.error-message {
+    padding: 10px 14px;
+    margin: 8px 0;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 8px;
+    color: #dc2626;
+    font-size: 13px;
+}
+
+/* ========== 输入区域 ========== */
+.chat-input-area {
+    padding: 12px 16px;
+    background: white;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    gap: 10px;
+}
+#message-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 20px;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+}
+#message-input:focus { border-color: #667eea; }
+#send-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s;
+}
+#send-btn:hover { transform: scale(1.05); }
+#send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* ========== Markdown 样式 ========== */
+.markdown-body h1, .markdown-body h2, .markdown-body h3,
+.markdown-body h4, .markdown-body h5, .markdown-body h6 {
+    margin: 10px 0 6px 0;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.markdown-body h1 { font-size: 1.4em; }
+.markdown-body h2 { font-size: 1.25em; }
+.markdown-body h3 { font-size: 1.1em; }
+.markdown-body h4 { font-size: 1em; }
+.markdown-body p { margin: 6px 0; line-height: 1.6; }
+.markdown-body ul, .markdown-body ol { margin: 6px 0; padding-left: 22px; }
+.markdown-body li { margin: 3px 0; line-height: 1.5; }
+.markdown-body ul { list-style-type: disc; }
+.markdown-body ol { list-style-type: decimal; }
+.markdown-body strong { font-weight: 600; }
+.markdown-body em { font-style: italic; }
+.markdown-body code {
+    background: #f1f5f9;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.9em;
+    font-family: 'Courier New', monospace;
+    color: #be185d;
+}
+.markdown-body pre {
+    background: #1e293b;
+    color: #e2e8f0;
+    padding: 10px;
+    border-radius: 6px;
+    overflow-x: auto;
+    margin: 8px 0;
+}
+.markdown-body pre code {
+    background: transparent;
+    color: #e2e8f0;
+    padding: 0;
+}
+.markdown-body blockquote {
+    border-left: 4px solid #667eea;
+    padding-left: 10px;
+    margin: 8px 0;
+    color: #64748b;
+    background: #f8fafc;
+    padding: 8px 12px;
+    border-radius: 0 6px 6px 0;
+}
+.markdown-body hr {
+    border: none;
+    border-top: 1px solid #e2e8f0;
+    margin: 10px 0;
+}
+.markdown-body a {
+    color: #667eea;
+    text-decoration: underline;
+}
+.message.user .message-content code {
+    background: rgba(255,255,255,0.2);
+    color: #fff;
+}
+
+/* ========== 响应式 ========== */
+@media (max-width: 768px) {
+    .ai-chat-wrapper { padding: 0; }
+    .ai-chat-container {
+        height: calc(100vh - 80px);
+        border-radius: 0;
+    }
+    .message-content { max-width: 85%; }
+}
+</style>
+
+<script>
+// ========== 全局变量 ==========
+let currentConversationId = null;
+let isSending = false;
+
+// ========== 页面初始化 ==========
+frappe.ready(function() {
+    // 绑定回车发送
+    var input = document.getElementById('message-input');
+    if (input) {
+        input.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+    }
+    
+    // 创建新对话
+    newConversation();
+});
+
+// ========== 获取CSRF Token ==========
+function getCsrfToken() {
+    // 从cookie中获取
+    var match = document.cookie.match(/csrf_token=([^;]+)/);
+    return match ? decodeURIComponent(match[1]) : (frappe.csrf_token || '');
+}
+
+// ========== 创建新对话 ==========
+function newConversation() {
+    frappe.call({
+        method: 'ai_erp.api.stream_chat.new_conversation',
+        args: {},
+        callback: function(r) {
+            if (r.message) {
+                currentConversationId = r.message.conversation_id;
+            }
+        },
+        error: function() {
+            // 失败也没关系，发送消息时会自动创建
+        }
+    });
+}
+
+// ========== 发送消息（流式） ==========
+function sendMessage() {
+    var input = document.getElementById('message-input');
+    var message = input.value.trim();
+    if (!message || isSending) return;
+    
+    isSending = true;
+    input.value = '';
+    
+    // 添加用户消息
+    appendMessage('user', message);
+    
+    // 添加AI的空消息容器（用于流式填充）
+    var aiMessageDiv = createAIMessageContainer();
+    
+    // 滚动到底部
+    scrollToBottom();
+    
+    // 流式请求
+    streamRequest(message, aiMessageDiv);
+}
+
+// ========== 创建AI消息容器 ==========
+function createAIMessageContainer() {
+    var container = document.getElementById('chat-messages');
+    var messageDiv = document.createElement('div');
+    messageDiv.className = 'message assistant';
+    
+    var avatar = document.createElement('div');
+    avatar.className = 'message-avatar';
+    avatar.textContent = '🤖';
+    
+    var contentDiv = document.createElement('div');
+    contentDiv.className = 'message-content markdown-body streaming';
+    contentDiv.innerHTML = '<span class="cursor">▊</span>';
+    
+    messageDiv.appendChild(avatar);
+    messageDiv.appendChild(contentDiv);
+    container.appendChild(messageDiv);
+    
+    return contentDiv;
+}
+
+// ========== 流式请求 ==========
+function streamRequest(message, contentDiv) {
+    var csrfToken = getCsrfToken();
+    var formData = new URLSearchParams();
+    formData.append('message', message);
+    if (currentConversationId) {
+        formData.append('conversation_id', currentConversationId);
+    }
+    
+    var fullContent = '';
+    var toolCallDiv = null;
+    var state = {
+        setContent: function(c) { fullContent = c; },
+        getContent: function() { return fullContent; },
+        getToolCallDiv: function() { return toolCallDiv; },
+        setToolCallDiv: function(d) { toolCallDiv = d; },
+    };
+    
+    fetch('/api/method/ai_erp.api.stream_chat.stream_chat', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            'X-Frappe-CSRF-Token': csrfToken,
+        },
+        body: formData.toString(),
+    })
+    .then(function(response) {
+        if (!response.ok) {
+            throw new Error('HTTP ' + response.status);
+        }
+        
+        var reader = response.body.getReader();
+        var decoder = new TextDecoder();
+        var buffer = '';
+        
+        function read() {
+            reader.read().then(function(result) {
+                var done = result.done;
+                var value = result.value;
+                
+                if (done) {
+                    finishStream();
+                    return;
+                }
+                
+                buffer += decoder.decode(value, { stream: true });
+                
+                // 解析SSE事件
+                var lines = buffer.split('\n');
+                buffer = lines.pop() || '';
+                
+                for (var i = 0; i < lines.length; i++) {
+                    var line = lines[i];
+                    if (line.startsWith('data: ')) {
+                        var dataStr = line.slice(6);
+                        try {
+                            var data = JSON.parse(dataStr);
+                            handleStreamEvent(data, contentDiv, state);
+                        } catch (e) {
+                            // JSON解析失败，忽略
+                        }
+                    }
+                }
+                
+                read();
+            }).catch(function(err) {
+                finishStream();
+                showError('连接断开：' + err.message);
+            });
+        }
+        
+        function finishStream() {
+            isSending = false;
+            // 移除光标
+            contentDiv.classList.remove('streaming');
+            var cursor = contentDiv.querySelector('.cursor');
+            if (cursor) cursor.remove();
+            
+            // 渲染最终Markdown
+            if (fullContent) {
+                contentDiv.innerHTML = renderMarkdown(fullContent);
+            }
+            
+            scrollToBottom();
+        }
+        
+        read();
+    })
+    .catch(function(err) {
+        isSending = false;
+        showError('请求失败：' + err.message);
+    });
+}
+
+// ========== 处理流式事件 ==========
+function handleStreamEvent(data, contentDiv, state) {
+    switch (data.type) {
+        case 'content':
+            // 文字内容增量
+            state.setContent(state.getContent() + data.content);
+            updateStreamingContent(contentDiv, state.getContent());
+            break;
+            
+        case 'tool_call_start':
+            // 工具调用开始
+            state.setToolCallDiv(addToolCallIndicator(contentDiv, data.name));
+            break;
+            
+        case 'tool_executing':
+            // 正在执行工具
+            if (state.getToolCallDiv()) {
+                updateToolCallStatus(state.getToolCallDiv(), '执行中...', 'running');
+            }
+            break;
+            
+        case 'tool_result':
+            // 工具执行完成
+            if (state.getToolCallDiv()) {
+                var status = data.success ? '✓ 完成' : '✗ 失败';
+                updateToolCallStatus(state.getToolCallDiv(), status, data.success ? 'success' : 'error');
+                state.setToolCallDiv(null);
+            }
+            break;
+            
+        case 'done':
+            // 完成
+            if (data.conversation_id) {
+                currentConversationId = data.conversation_id;
+            }
+            break;
+            
+        case 'error':
+            // 错误
+            showError(data.message || '发生错误');
+            break;
+    }
+    
+    scrollToBottom();
+}
+
+// ========== 更新流式内容 ==========
+function updateStreamingContent(contentDiv, content) {
+    // 渲染Markdown（去掉最后的光标，然后加上）
+    var html = renderMarkdown(content);
+    contentDiv.innerHTML = html + '<span class="cursor">▊</span>';
+}
+
+// ========== 添加工具调用指示器 ==========
+function addToolCallIndicator(contentDiv, toolName) {
+    var indicator = document.createElement('div');
+    indicator.className = 'tool-call-indicator';
+    indicator.innerHTML = '<span class="tool-icon">⚙️</span><span class="tool-name">' + escapeHtml(toolName) + '</span><span class="tool-status">调用中...</span>';
+    
+    contentDiv.appendChild(indicator);
+    return indicator;
+}
+
+// ========== 更新工具调用状态 ==========
+function updateToolCallStatus(div, status, type) {
+    var statusEl = div.querySelector('.tool-status');
+    if (statusEl) {
+        statusEl.textContent = status;
+        statusEl.className = 'tool-status ' + type;
+    }
+}
+
+// ========== 添加消息 ==========
+function appendMessage(role, content) {
+    var container = document.getElementById('chat-messages');
+    var messageDiv = document.createElement('div');
+    messageDiv.className = 'message ' + role;
+    
+    var avatar = document.createElement('div');
+    avatar.className = 'message-avatar';
+    avatar.textContent = role === 'user' ? '👤' : '🤖';
+    
+    var contentDiv = document.createElement('div');
+    contentDiv.className = 'message-content markdown-body';
+    if (role === 'assistant') {
+        contentDiv.innerHTML = renderMarkdown(content);
+    } else {
+        contentDiv.innerHTML = escapeHtml(content).replace(/\n/g, '<br>');
+    }
+    
+    messageDiv.appendChild(avatar);
+    messageDiv.appendChild(contentDiv);
+    container.appendChild(messageDiv);
+    
+    scrollToBottom();
+}
+
+// ========== 显示错误 ==========
+function showError(msg) {
+    var container = document.getElementById('chat-messages');
+    var errorDiv = document.createElement('div');
+    errorDiv.className = 'error-message';
+    errorDiv.textContent = '⚠️ ' + msg;
+    container.appendChild(errorDiv);
+    scrollToBottom();
+}
+
+// ========== 滚动到底部 ==========
+function scrollToBottom() {
+    var container = document.getElementById('chat-messages');
+    container.scrollTop = container.scrollHeight;
+}
+
+// ========== HTML转义 ==========
+function escapeHtml(text) {
+    var div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// ========== Markdown渲染 ==========
+function renderMarkdown(text) {
+    if (!text) return '';
+    
+    // 先处理代码块，避免内部内容被解析
+    var codeBlocks = [];
+    text = text.replace(/```([\s\S]*?)```/g, function(match, code) {
+        codeBlocks.push(code);
+        return '\x00CODEBLOCK' + (codeBlocks.length - 1) + '\x00';
+    });
+    
+    // 转义HTML特殊字符
+    text = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    
+    // 标题 (# ## ###)
+    text = text.replace(/^###### (.*$)/gm, '<h6>$1</h6>');
+    text = text.replace(/^##### (.*$)/gm, '<h5>$1</h5>');
+    text = text.replace(/^#### (.*$)/gm, '<h4>$1</h4>');
+    text = text.replace(/^### (.*$)/gm, '<h3>$1</h3>');
+    text = text.replace(/^## (.*$)/gm, '<h2>$1</h2>');
+    text = text.replace(/^# (.*$)/gm, '<h1>$1</h1>');
+    
+    // 粗体 (**text**)
+    text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+    
+    // 斜体 (*text*)
+    text = text.replace(/\*(.+?)\*/g, '<em>$1</em>');
+    
+    // 行内代码 (`code`)
+    text = text.replace(/`([^`]+)`/g, '<code>$1</code>');
+    
+    // 链接 [text](url)
+    text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank">$1</a>');
+    
+    // 无序列表 (- item 或 * item)
+    text = text.replace(/^[-*] (.+)$/gm, '<li>$1</li>');
+    text = text.replace(/(<li>.*<\/li>\n?)+/g, function(match) {
+        if (match.indexOf('<ul>') !== -1 || match.indexOf('<ol>') !== -1) return match;
+        return '<ul>' + match + '</ul>';
+    });
+    
+    // 有序列表 (1. item)
+    text = text.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+    text = text.replace(/(<li>.*<\/li>\n?)+/g, function(match) {
+        if (match.indexOf('<ul>') !== -1 || match.indexOf('<ol>') !== -1) return match;
+        return '<ol>' + match + '</ol>';
+    });
+    
+    // 分割线 ---
+    text = text.replace(/^---+$/gm, '<hr>');
+    
+    // 引用 > text
+    text = text.replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>');
+    
+    // 处理代码块还原
+    text = text.replace(/\x00CODEBLOCK(\d+)\x00/g, function(match, index) {
+        var code = codeBlocks[parseInt(index)];
+        return '<pre><code>' + code.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</code></pre>';
+    });
+    
+    // 换行
+    text = text.replace(/\n/g, '<br>');
+    
+    return text;
+}
+</script>

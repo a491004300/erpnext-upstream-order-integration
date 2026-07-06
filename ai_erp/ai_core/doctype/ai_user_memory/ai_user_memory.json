@@ -1,0 +1,173 @@
+{
+ "actions": [],
+ "autoname": "field:user",
+ "creation": "2026-07-02 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "user",
+  "user_name",
+  "basic_info_section",
+  "personality",
+  "communication_style",
+  "business_background",
+  "preference_section",
+  "frequent_topics",
+  "preferred_language",
+  "interaction_summary",
+  "stats_section",
+  "total_conversations",
+  "total_messages",
+  "total_tool_calls",
+  "last_conversation_at",
+  "memory_text",
+  "last_updated"
+ ],
+ "fields": [
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "user_name",
+   "fieldtype": "Data",
+   "label": "User Name",
+   "read_only": 1,
+   "fetch_from": "user.full_name"
+  },
+  {
+   "fieldname": "basic_info_section",
+   "fieldtype": "Section Break",
+   "label": "User Profile"
+  },
+  {
+   "fieldname": "personality",
+   "fieldtype": "Long Text",
+   "label": "Personality",
+   "description": "用户性格特征描述（如：注重效率、偏好简洁回复、喜欢表格形式等）"
+  },
+  {
+   "fieldname": "communication_style",
+   "fieldtype": "Text",
+   "label": "Communication Style",
+   "description": "用户沟通风格偏好（如：直接、礼貌、技术导向等）"
+  },
+  {
+   "fieldname": "business_background",
+   "fieldtype": "Long Text",
+   "label": "Business Background",
+   "description": "用户业务背景（如：所在行业、常处理业务类型、关注指标等）"
+  },
+  {
+   "fieldname": "preference_section",
+   "fieldtype": "Section Break",
+   "label": "Preferences"
+  },
+  {
+   "fieldname": "frequent_topics",
+   "fieldtype": "Long Text",
+   "label": "Frequent Topics",
+   "description": "用户经常询问的主题（自动累积，每行一个主题）"
+  },
+  {
+   "fieldname": "preferred_language",
+   "fieldtype": "Data",
+   "label": "Preferred Language",
+   "default": "中文",
+   "description": "用户偏好的回复语言"
+  },
+  {
+   "fieldname": "interaction_summary",
+   "fieldtype": "Long Text",
+   "label": "Interaction Summary",
+   "description": "历史交互的累积摘要，包含关键决策、已完成任务、待办事项等"
+  },
+  {
+   "fieldname": "stats_section",
+   "fieldtype": "Section Break",
+   "label": "Statistics"
+  },
+  {
+   "fieldname": "total_conversations",
+   "fieldtype": "Int",
+   "label": "Total Conversations",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_messages",
+   "fieldtype": "Int",
+   "label": "Total Messages",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_tool_calls",
+   "fieldtype": "Int",
+   "label": "Total Tool Calls",
+   "default": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_conversation_at",
+   "fieldtype": "Datetime",
+   "label": "Last Conversation At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "memory_text",
+   "fieldtype": "Long Text",
+   "label": "Memory Text",
+   "read_only": 1,
+   "description": "自动生成的完整记忆文本，作为上下文注入system prompt"
+  },
+  {
+   "fieldname": "last_updated",
+   "fieldtype": "Datetime",
+   "label": "Last Updated",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-07-02 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Core",
+ "name": "AI User Memory",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "All",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "user_name",
+ "track_changes": 1
+}

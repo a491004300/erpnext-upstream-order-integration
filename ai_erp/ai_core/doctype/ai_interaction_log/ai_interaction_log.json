@@ -1,0 +1,141 @@
+{
+ "actions": [],
+ "autoname": "hash:interaction_id",
+ "creation": "2026-07-01 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "interaction_id",
+  "conversation",
+  "user",
+  "role",
+  "content",
+  "tool_calls",
+  "tool_results",
+  "reasoning_summary",
+  "satisfaction",
+  "followup_count",
+  "error_category",
+  "tool_name",
+  "resolved",
+  "timestamp"
+ ],
+ "fields": [
+  {
+   "fieldname": "interaction_id",
+   "fieldtype": "Data",
+   "label": "Interaction ID",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "conversation",
+   "fieldtype": "Link",
+   "label": "Conversation",
+   "options": "AI Conversation"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User"
+  },
+  {
+   "fieldname": "role",
+   "fieldtype": "Select",
+   "label": "Role",
+   "options": "user\nassistant\nsystem\ntool",
+   "reqd": 1
+  },
+  {
+   "fieldname": "content",
+   "fieldtype": "Long Text",
+   "label": "Content"
+  },
+  {
+   "fieldname": "tool_calls",
+   "fieldtype": "JSON",
+   "label": "Tool Calls"
+  },
+  {
+   "fieldname": "tool_results",
+   "fieldtype": "JSON",
+   "label": "Tool Results",
+   "description": "工具调用的返回结果，用于分析工具成功率"
+  },
+  {
+   "fieldname": "reasoning_summary",
+   "fieldtype": "Text",
+   "label": "Reasoning Summary",
+   "description": "大模型思考过程的摘要（如DeepSeek reasoning_content）"
+  },
+  {
+   "fieldname": "satisfaction",
+   "fieldtype": "Select",
+   "label": "Satisfaction",
+   "options": "\nhigh\nmedium\nlow\nnegative",
+   "description": "用户满意度评估（基于后续追问/放弃行为推断）"
+  },
+  {
+   "fieldname": "followup_count",
+   "fieldtype": "Int",
+   "label": "Followup Count",
+   "default": "0",
+   "description": "后续追问次数，>0表示用户对回复不满意"
+  },
+  {
+   "fieldname": "error_category",
+   "fieldtype": "Select",
+   "label": "Error Category",
+   "options": "\nnone\nfield_error\nsql_error\nserialization\npermission\ntimeout\nllm_error\nother",
+   "description": "错误分类，用于3天周期分析报告"
+  },
+  {
+   "fieldname": "tool_name",
+   "fieldtype": "Data",
+   "label": "Tool Name",
+   "description": "涉及的工具名（如有），便于按工具统计"
+  },
+  {
+   "fieldname": "resolved",
+   "fieldtype": "Check",
+   "label": "Resolved",
+   "default": "0",
+   "description": "标记是否已被自动优化机制处理"
+  },
+  {
+   "fieldname": "timestamp",
+   "fieldtype": "Datetime",
+   "label": "Timestamp",
+   "default": "Now",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-07-02 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Core",
+ "name": "AI Interaction Log",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "interaction_id",
+ "track_changes": 0
+}

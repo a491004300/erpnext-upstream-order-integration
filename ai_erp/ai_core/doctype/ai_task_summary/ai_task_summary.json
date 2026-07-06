@@ -1,0 +1,94 @@
+{
+ "actions": [],
+ "autoname": "hash:task_id",
+ "creation": "2026-07-01 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "task_id",
+  "conversation",
+  "user_message",
+  "assistant_response",
+  "tool_call_count",
+  "tool_chain",
+  "status",
+  "completed_at"
+ ],
+ "fields": [
+  {
+   "fieldname": "task_id",
+   "fieldtype": "Data",
+   "label": "Task ID",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "conversation",
+   "fieldtype": "Link",
+   "label": "Conversation",
+   "options": "AI Conversation"
+  },
+  {
+   "fieldname": "user_message",
+   "fieldtype": "Small Text",
+   "label": "User Message"
+  },
+  {
+   "fieldname": "assistant_response",
+   "fieldtype": "Long Text",
+   "label": "Assistant Response"
+  },
+  {
+   "fieldname": "tool_call_count",
+   "fieldtype": "Int",
+   "label": "Tool Call Count",
+   "default": "0"
+  },
+  {
+   "fieldname": "tool_chain",
+   "fieldtype": "JSON",
+   "label": "Tool Chain"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Completed\nFailed\nPartial",
+   "default": "Completed"
+  },
+  {
+   "fieldname": "completed_at",
+   "fieldtype": "Datetime",
+   "label": "Completed At",
+   "default": "Now",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-07-01 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Core",
+ "name": "AI Task Summary",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "task_id",
+ "track_changes": 0
+}

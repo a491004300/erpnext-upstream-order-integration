@@ -1,0 +1,215 @@
+{
+ "actions": [],
+ "creation": "2026-06-24 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "llm_config_section",
+  "llm_api_url",
+  "llm_api_key",
+  "llm_model",
+  "temperature",
+  "max_tool_calls",
+  "prompt_config_section",
+  "custom_system_prompt",
+  "use_custom_prompt",
+  "mcp_service_section",
+  "enable_customer_service",
+  "enable_supplier_service",
+  "enable_item_service",
+  "enable_stock_service",
+  "enable_warehouse_service",
+  "enable_sales_service",
+  "enable_purchase_service",
+  "enable_accounting_service",
+  "enable_expense_service",
+  "log_config_section",
+  "enable_interaction_log",
+  "enable_task_summary_log",
+  "enable_error_log",
+  "log_retention_days"
+ ],
+ "fields": [
+  {
+   "fieldname": "llm_config_section",
+   "fieldtype": "Section Break",
+   "label": "LLM Configuration"
+  },
+  {
+   "fieldname": "llm_api_url",
+   "fieldtype": "Data",
+   "label": "LLM API URL",
+   "default": "https://api.openai.com/v1",
+   "description": "OpenAI兼容API地址"
+  },
+  {
+   "fieldname": "llm_api_key",
+   "fieldtype": "Password",
+   "label": "LLM API Key"
+  },
+  {
+   "fieldname": "llm_model",
+   "fieldtype": "Data",
+   "label": "LLM Model",
+   "default": "gpt-4o-mini"
+  },
+  {
+   "fieldname": "temperature",
+   "fieldtype": "Float",
+   "label": "Temperature",
+   "default": "0.7",
+   "description": "控制输出随机性，0-1之间"
+  },
+  {
+   "fieldname": "max_tool_calls",
+   "fieldtype": "Int",
+   "label": "Max Tool Calls",
+   "default": "15",
+   "description": "单次对话最大工具调用次数"
+  },
+  {
+   "fieldname": "prompt_config_section",
+   "fieldtype": "Section Break",
+   "label": "Prompt Configuration"
+  },
+  {
+   "fieldname": "use_custom_prompt",
+   "fieldtype": "Check",
+   "label": "Use Custom System Prompt",
+   "default": "0",
+   "description": "启用后将使用下方的自定义提示词，否则使用系统默认提示词"
+  },
+  {
+   "fieldname": "custom_system_prompt",
+   "fieldtype": "Long Text",
+   "label": "Custom System Prompt",
+   "description": "自定义系统提示词，用于覆盖默认的MCP服务提示词",
+   "depends_on": "eval:doc.use_custom_prompt == 1"
+  },
+  {
+   "fieldname": "mcp_service_section",
+   "fieldtype": "Section Break",
+   "label": "MCP Service Configuration"
+  },
+  {
+   "fieldname": "enable_customer_service",
+   "fieldtype": "Check",
+   "label": "Enable Customer Management Service",
+   "default": "1",
+   "description": "启用客户管理服务（客户创建、查询、修改等）"
+  },
+  {
+   "fieldname": "enable_supplier_service",
+   "fieldtype": "Check",
+   "label": "Enable Supplier Management Service",
+   "default": "1",
+   "description": "启用供应商管理服务"
+  },
+  {
+   "fieldname": "enable_item_service",
+   "fieldtype": "Check",
+   "label": "Enable Item Management Service",
+   "default": "1",
+   "description": "启用商品管理服务"
+  },
+  {
+   "fieldname": "enable_stock_service",
+   "fieldtype": "Check",
+   "label": "Enable Stock Management Service",
+   "default": "1",
+   "description": "启用库存管理服务"
+  },
+  {
+   "fieldname": "enable_warehouse_service",
+   "fieldtype": "Check",
+   "label": "Enable Warehouse Management Service",
+   "default": "1",
+   "description": "启用仓库管理服务"
+  },
+  {
+   "fieldname": "enable_sales_service",
+   "fieldtype": "Check",
+   "label": "Enable Sales Management Service",
+   "default": "1",
+   "description": "启用销售管理服务"
+  },
+  {
+   "fieldname": "enable_purchase_service",
+   "fieldtype": "Check",
+   "label": "Enable Purchase Management Service",
+   "default": "1",
+   "description": "启用采购管理服务"
+  },
+  {
+   "fieldname": "enable_accounting_service",
+   "fieldtype": "Check",
+   "label": "Enable Accounting Service",
+   "default": "1",
+   "description": "启用财务管理服务"
+  },
+  {
+   "fieldname": "enable_expense_service",
+   "fieldtype": "Check",
+   "label": "Enable Expense Service",
+   "default": "1",
+   "description": "启用费用报销服务"
+  },
+  {
+   "fieldname": "log_config_section",
+   "fieldtype": "Section Break",
+   "label": "Log Configuration"
+  },
+  {
+   "fieldname": "enable_interaction_log",
+   "fieldtype": "Check",
+   "label": "Enable Interaction Log",
+   "default": "1",
+   "description": "记录每条交互消息到日志"
+  },
+  {
+   "fieldname": "enable_task_summary_log",
+   "fieldtype": "Check",
+   "label": "Enable Task Summary Log",
+   "default": "1",
+   "description": "记录每次任务的摘要和工具调用链"
+  },
+  {
+   "fieldname": "enable_error_log",
+   "fieldtype": "Check",
+   "label": "Enable Error Log",
+   "default": "1",
+   "description": "记录AI交互中的错误"
+  },
+  {
+   "fieldname": "log_retention_days",
+   "fieldtype": "Int",
+   "label": "Log Retention (days)",
+   "default": "90",
+   "description": "日志保留天数，0表示永久保留"
+  }
+ ],
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-07-01 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Core",
+ "name": "AI ERP Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

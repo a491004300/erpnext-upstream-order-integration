@@ -1,0 +1,147 @@
+{
+ "actions": [],
+ "autoname": "hash:error_id",
+ "creation": "2026-07-01 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "error_id",
+  "conversation",
+  "user",
+  "error_message",
+  "error_type",
+  "error_category",
+  "tool_name",
+  "severity",
+  "resolved",
+  "resolved_at",
+  "resolved_by",
+  "resolution_note",
+  "stack_trace",
+  "context",
+  "timestamp"
+ ],
+ "fields": [
+  {
+   "fieldname": "error_id",
+   "fieldtype": "Data",
+   "label": "Error ID",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "conversation",
+   "fieldtype": "Link",
+   "label": "Conversation",
+   "options": "AI Conversation"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User"
+  },
+  {
+   "fieldname": "error_message",
+   "fieldtype": "Text",
+   "label": "Error Message"
+  },
+  {
+   "fieldname": "error_type",
+   "fieldtype": "Data",
+   "label": "Error Type"
+  },
+  {
+   "fieldname": "error_category",
+   "fieldtype": "Select",
+   "label": "Error Category",
+   "options": "\nfield_error\nsql_error\nserialization\npermission\ntimeout\nllm_error\ntool_execution\nconnection\nother",
+   "description": "错误分类，便于3天周期分析报告按类聚合"
+  },
+  {
+   "fieldname": "tool_name",
+   "fieldtype": "Data",
+   "label": "Tool Name",
+   "description": "出错时调用的工具名（如适用）"
+  },
+  {
+   "fieldname": "severity",
+   "fieldtype": "Select",
+   "label": "Severity",
+   "options": "info\nwarning\nerror\ncritical",
+   "default": "error",
+   "description": "错误严重级别"
+  },
+  {
+   "fieldname": "resolved",
+   "fieldtype": "Check",
+   "label": "Resolved",
+   "default": "0",
+   "description": "标记是否已被自动优化机制或人工处理"
+  },
+  {
+   "fieldname": "resolved_at",
+   "fieldtype": "Datetime",
+   "label": "Resolved At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "resolved_by",
+   "fieldtype": "Link",
+   "label": "Resolved By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "resolution_note",
+   "fieldtype": "Text",
+   "label": "Resolution Note",
+   "description": "处理说明（优化记录ID或人工备注）"
+  },
+  {
+   "fieldname": "stack_trace",
+   "fieldtype": "Long Text",
+   "label": "Stack Trace"
+  },
+  {
+   "fieldname": "context",
+   "fieldtype": "JSON",
+   "label": "Context",
+   "description": "出错时的上下文（消息片段、参数等），用于复现和分析"
+  },
+  {
+   "fieldname": "timestamp",
+   "fieldtype": "Datetime",
+   "label": "Timestamp",
+   "default": "Now",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-07-02 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Core",
+ "name": "AI Error Log",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "error_id",
+ "track_changes": 0
+}

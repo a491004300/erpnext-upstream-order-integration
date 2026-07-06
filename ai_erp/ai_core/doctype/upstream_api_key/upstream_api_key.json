@@ -1,0 +1,85 @@
+{
+ "actions": [],
+ "autoname": "field:api_key",
+ "creation": "2026-07-02 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "api_key",
+  "upstream_name",
+  "supplier_name",
+  "default_item_group",
+  "default_uom",
+  "auto_submit",
+  "is_enabled"
+ ],
+ "fields": [
+  {
+   "fieldname": "api_key",
+   "fieldtype": "Data",
+   "label": "API Key",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "upstream_name",
+   "fieldtype": "Data",
+   "label": "上游名称"
+  },
+  {
+   "fieldname": "supplier_name",
+   "fieldtype": "Data",
+   "label": "默认供应商名称"
+  },
+  {
+   "fieldname": "default_item_group",
+   "fieldtype": "Data",
+   "label": "默认商品分组"
+  },
+  {
+   "fieldname": "default_uom",
+   "fieldtype": "Data",
+   "label": "默认库存单位"
+  },
+  {
+   "fieldname": "auto_submit",
+   "fieldtype": "Check",
+   "label": "自动提交",
+   "default": "1",
+   "description": "创建采购订单后是否自动提交"
+  },
+  {
+   "fieldname": "is_enabled",
+   "fieldtype": "Check",
+   "label": "启用",
+   "default": "1"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-07-02 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Core",
+ "name": "Upstream API Key",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "upstream_name",
+ "track_changes": 0
+}

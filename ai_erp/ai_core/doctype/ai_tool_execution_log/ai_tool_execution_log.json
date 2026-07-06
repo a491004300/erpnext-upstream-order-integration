@@ -1,0 +1,134 @@
+{
+ "actions": [],
+ "autoname": "hash:log_id",
+ "creation": "2026-07-02 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "log_id",
+  "conversation",
+  "interaction",
+  "user",
+  "tool_name",
+  "service_category",
+  "arguments",
+  "result",
+  "success",
+  "error_message",
+  "error_category",
+  "duration_ms",
+  "timestamp"
+ ],
+ "fields": [
+  {
+   "fieldname": "log_id",
+   "fieldtype": "Data",
+   "label": "Log ID",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "conversation",
+   "fieldtype": "Link",
+   "label": "Conversation",
+   "options": "AI Conversation"
+  },
+  {
+   "fieldname": "interaction",
+   "fieldtype": "Link",
+   "label": "Interaction",
+   "options": "AI Interaction Log",
+   "description": "关联的助手交互记录"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User"
+  },
+  {
+   "fieldname": "tool_name",
+   "fieldtype": "Data",
+   "label": "Tool Name",
+   "reqd": 1,
+   "description": "调用的工具函数名（如 search_item）"
+  },
+  {
+   "fieldname": "service_category",
+   "fieldtype": "Select",
+   "label": "Service Category",
+   "options": "\nitem\nstock\ncustomer\nsupplier\nsales_order\npurchase_order\naccounting\nwarehouse\nbank\nexpense\nother",
+   "description": "工具所属服务类别，便于按域统计"
+  },
+  {
+   "fieldname": "arguments",
+   "fieldtype": "JSON",
+   "label": "Arguments",
+   "description": "工具调用参数"
+  },
+  {
+   "fieldname": "result",
+   "fieldtype": "JSON",
+   "label": "Result",
+   "description": "工具返回结果（成功时）"
+  },
+  {
+   "fieldname": "success",
+   "fieldtype": "Check",
+   "label": "Success",
+   "default": "0"
+  },
+  {
+   "fieldname": "error_message",
+   "fieldtype": "Text",
+   "label": "Error Message",
+   "description": "失败时的错误信息"
+  },
+  {
+   "fieldname": "error_category",
+   "fieldtype": "Select",
+   "label": "Error Category",
+   "options": "\nnone\nfield_error\nsql_error\nserialization\npermission\ntimeout\nconnection\nargument_error\nother"
+  },
+  {
+   "fieldname": "duration_ms",
+   "fieldtype": "Int",
+   "label": "Duration (ms)",
+   "description": "执行耗时（毫秒）"
+  },
+  {
+   "fieldname": "timestamp",
+   "fieldtype": "Datetime",
+   "label": "Timestamp",
+   "default": "Now",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-07-02 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Core",
+ "name": "AI Tool Execution Log",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "log_id",
+ "track_changes": 0
+}

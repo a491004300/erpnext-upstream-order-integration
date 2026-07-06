@@ -1,0 +1,118 @@
+{
+ "actions": [],
+ "autoname": "hash:log_id",
+ "creation": "2026-07-02 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "api_key",
+  "upstream_name",
+  "endpoint",
+  "method",
+  "upstream_order_no",
+  "request_time",
+  "ip_address",
+  "duration_ms",
+  "response_status",
+  "is_success",
+  "error_message",
+  "request_data",
+  "response_data"
+ ],
+ "fields": [
+  {
+   "fieldname": "api_key",
+   "fieldtype": "Data",
+   "label": "API Key"
+  },
+  {
+   "fieldname": "upstream_name",
+   "fieldtype": "Data",
+   "label": "上游名称"
+  },
+  {
+   "fieldname": "endpoint",
+   "fieldtype": "Data",
+   "label": "接口地址"
+  },
+  {
+   "fieldname": "method",
+   "fieldtype": "Data",
+   "label": "请求方法"
+  },
+  {
+   "fieldname": "upstream_order_no",
+   "fieldtype": "Data",
+   "label": "上游订单号"
+  },
+  {
+   "fieldname": "request_time",
+   "fieldtype": "Datetime",
+   "label": "请求时间",
+   "default": "Now"
+  },
+  {
+   "fieldname": "ip_address",
+   "fieldtype": "Data",
+   "label": "IP地址"
+  },
+  {
+   "fieldname": "duration_ms",
+   "fieldtype": "Int",
+   "label": "耗时(毫秒)"
+  },
+  {
+   "fieldname": "response_status",
+   "fieldtype": "Int",
+   "label": "响应状态码"
+  },
+  {
+   "fieldname": "is_success",
+   "fieldtype": "Check",
+   "label": "是否成功",
+   "default": "1"
+  },
+  {
+   "fieldname": "error_message",
+   "fieldtype": "Text",
+   "label": "错误信息"
+  },
+  {
+   "fieldname": "request_data",
+   "fieldtype": "Long Text",
+   "label": "请求数据"
+  },
+  {
+   "fieldname": "response_data",
+   "fieldtype": "Long Text",
+   "label": "响应数据"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-07-02 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "AI Core",
+ "name": "API Access Log",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "endpoint",
+ "track_changes": 0
+}
