@@ -441,8 +441,8 @@ def _validate_request_data(data):
                 errors.append({"field": f"items[{i}].item_name", "message": "商品名称不能为空"})
             if item.get("qty") is None:
                 errors.append({"field": f"items[{i}].qty", "message": "商品数量不能为空"})
-            elif not isinstance(item.get("qty"), (int, float)) or item.get("qty") <= 0:
-                errors.append({"field": f"items[{i}].qty", "message": "商品数量必须大于0"})
+            elif not isinstance(item.get("qty"), (int, float)) or item.get("qty") == 0:
+                errors.append({"field": f"items[{i}].qty", "message": "商品数量不能为0（正数为正常采购，负数为退货）"})
 
     return errors
 
